@@ -1,347 +1,279 @@
-🚀 SkillSnap API — Backend Documentation (Laravel)
+# 🚀 SkillSnap API — Backend Documentation (Laravel)
 
-SkillSnap is a full backend API built with Laravel, powering a platform that connects workers and clients through smart portfolios, verified skills, work agreements (contracts), before/after projects, and an admin moderation dashboard.
+SkillSnap is the backend API of the SkillSnap platform: smart portfolios, skills validation, work agreements, verification, and admin moderation.
 
-This README provides a clean overview of the architecture, features, endpoints, and development instructions.
+---
 
-📚 Table of Contents
+## 📚 Table of Contents
+- [Overview](#-overview)
+- [Tech Stack](#️-tech-stack)
+- [Project Architecture](#-project-architecture)
+- [Core Features](#-core-features)
+- [Authentication](#-authentication)
+- [API Endpoints](#-api-endpoints)
+- [Installation](#-installation)
+- [Additional Documentation](#-additional-documentation)
 
-✨ Overview
+---
 
-⚙️ Tech Stack
+## ✨ Overview
 
-📁 Project Structure
+SkillSnap API provides:
+- Smart portfolio builder  
+- Skill validation by admin  
+- Before/after project proofs  
+- Work agreements (contracts)  
+- User verification (CIN + live photo)  
+- Full admin dashboard for moderation  
 
-🧩 Core Features
+---
 
-Smart Portfolio Builder
+## ⚙️ Tech Stack
+- **Laravel 10+**
+- **PHP 8.2+**
+- **PostgreSQL**
+- **Laravel Sanctum**
+- **Stripe (optional)**
+- **Mail & Notifications**
+- **Queues (jobs/workers)**
 
-Skill Validation (Admin)
+---
 
-Before/After Projects
+## 📁 Project Architecture
 
-Work Agreement System
-
-User Verification (CIN + Live Photo)
-
-Admin Moderation
-
-🔑 Authentication
-
-📡 API Endpoints Summary
-
-🛠️ Installation & Setup
-
-📄 Additional Documentation
-
-✨ Overview
-
-SkillSnap API is the backend for SkillSnap, a talent and service marketplace designed for workers to:
-
-Build interactive smart portfolios
-
-Get skills validated by admins
-
-Showcase before/after proofs
-
-Receive job offers
-
-Sign digital work agreements
-
-Get verified through CIN + live face photo
-
-Administrators have full moderation control over users, skills, media, disputes, and contracts.
-
-⚙️ Tech Stack
-
-Laravel 10+
-
-PHP 8.2+
-
-PostgreSQL
-
-Laravel Sanctum (Bearer Token Auth)
-
-Stripe (payments — optional)
-
-Mail / Notifications
-
-Queue Workers & Jobs
-
-📁 Project Structure
-
-Key folders:
-
-skillsnap-api/
+skillsnap-backend/
 │
 ├── app/
-│   ├── Models/               # Eloquent models
-│   ├── Http/Controllers/     # API controllers
-│   ├── Http/Requests/        # Validation rules
-│   ├── Services/             # Core business logic
-│   ├── Policies/             # Authorization
-│   └── Jobs/                 # Queue jobs
+│ ├── Models/ # Database models
+│ ├── Http/
+│ │ ├── Controllers/ # API controllers
+│ │ └── Requests/ # Validation rules
+│ ├── Services/ # Business logic
+│ ├── Policies/ # Authorization
+│ └── Jobs/ # Queue jobs
 │
 ├── routes/
-│   └── api.php               # API routes
+│ └── api.php # API routes
 │
 ├── database/
-│   ├── migrations/           # Database structure
-│   └── seeders/              # Test seeds
+│ ├── migrations/ # Tables
+│ └── seeders/ # Seeds
 │
-└── docs/                     # All guides migrated here
+└── docs/ # All guides & helper docs
 
-🧩 Core Features
-1️⃣ Smart Portfolio Builder
+yaml
+Copy code
 
-Workers create dynamic portfolios with:
+---
 
-Skills (with admin validation)
+## 🧩 Core Features
 
-Work samples
+### 1️⃣ Smart Portfolio Builder
+- Skills (validated by admin)  
+- Work samples  
+- Certifications  
+- Experience  
+- Before/after images  
+- Drag & drop ordering  
 
-Certifications
+**Data Structure:**
+- Portfolio  
+- PortfolioSection  
+- PortfolioItem  
+- Media  
+- BeforeAfterProject  
 
-Experience
+---
 
-Before/after images
-
-Drag-&-drop ordering
-
-Live preview
-
-Data structure:
-
-Portfolio
-
-PortfolioSection
-
-PortfolioItem
-
-Media
-
-BeforeAfterProject
-
-Highlights:
-
-✔ Free-text skill names (frontend handles icons)
-✔ Items can include media proofs
-✔ Admins validate (approve/reject) skill proof
-✔ Clients see validated skills only
-
-2️⃣ Skill Validation (Admin)
-
-Admins review all worker-submitted skills.
-
+### 2️⃣ Skill Validation (Admin)
 Flow:
+1. Worker submits skill + media  
+2. Appears in admin pending list  
+3. Approve or reject  
+4. Worker may resubmit  
 
-Worker submits skill with media proof
+---
 
-Appears in pending admin queue
+### 3️⃣ Before/After Projects
+- Before photo  
+- After photo  
+- Description  
+- Visible on portfolio  
+- Admin moderation supported  
 
-Admin approves/rejects
+---
 
-Worker can resubmit rejected skills
+### 4️⃣ Work Agreement System
+Contracts between **client & worker**:
 
-Endpoints include:
+Fields:
+- Job title  
+- Description  
+- Dates  
+- Budget  
+- Media  
+- Signatures  
+- Generated PDF  
 
-Get pending / validated / rejected requests
-
-Validate or reject skill
-
-Statistics for admin dashboard
-
-3️⃣ Before/After Projects
-
-Workers upload transformation images:
-
-Before image
-
-After image
-
-Description
-
-Clients see proof of real completed work.
-Admins can moderate them.
-
-4️⃣ Work Agreement System
-
-A full contract system between client and worker:
-
-Contract includes:
-
-Job description
-
-Start/end date
-
-Budget
-
-Media attachments
-
-Signatures from both sides
-
-Generated PDF contract
-
-Status flow:
-
+**Status Flow:**
 pending → signed → active → completed → disputed
 
-5️⃣ User Verification (CIN + Live Photo)
+yaml
+Copy code
 
-Verification fields:
+---
 
-cin_document_url
+### 5️⃣ User Verification (CIN + Live Photo)
 
-face_photo_url
-
-verification_status
-
-verification_note
-
-verified_at
+Database fields:
+- cin_document_url  
+- face_photo_url  
+- verification_status  
+- verification_note  
+- verified_at  
 
 Flow:
+- Worker must verify before accepting job  
+- Admin approves/rejects  
 
-Worker tries to accept a job
+---
 
-If not verified → must upload CIN + live photo
+### 6️⃣ Admin Moderation
+Admin can:
+- Validate skills  
+- Verify users  
+- Resolve disputes  
+- Ban users  
+- Trust-flag users  
+- Access contracts  
+- Moderate media  
 
-Admin reviews
+---
 
-Approved users can accept offers
+## 🔑 Authentication
 
-6️⃣ Admin Moderation
-
-Admin powers:
-
-Approve/reject verifications
-
-Resolve disputes
-
-Access all contracts
-
-Ban or trust-flag users
-
-Moderate flagged media
-
-View validation statistics
-
-🔑 Authentication
-
-Used everywhere except public portfolio routes.
+Uses **Bearer tokens** with Laravel Sanctum.
 
 Authorization: Bearer {token}
 
+yaml
+Copy code
 
-Login/register flow uses Sanctum token generation.
+---
 
-📡 API Endpoints Summary
-🔒 Auth
+## 📡 API Endpoints
 
+### 🔒 Auth
 POST /api/auth/login
-
 POST /api/auth/register
-
 POST /api/auth/logout
-
 GET /api/user
 
-📘 Portfolio
+yaml
+Copy code
 
+---
+
+### 📘 Portfolio
 GET /api/portfolio
-
 POST /api/portfolio
-
 POST /api/portfolio/reorder
-
 POST /api/portfolio/sections
-
 POST /api/portfolio/items
-
 POST /api/portfolio/media
-
 DELETE /api/portfolio/media/{id}
 
 Public:
-
 GET /api/portfolio/{username}
 
-🟦 Before / After Projects
+yaml
+Copy code
 
+---
+
+### 🟦 Before / After Projects
 GET /api/before-after-projects
-
 POST /api/before-after-projects
-
 GET /api/users/{id}/before-after-projects
 
-🟩 Skill Validation (Admin)
+yaml
+Copy code
 
+---
+
+### 🟩 Skill Validation (Admin)
 GET /api/admin/skill-validation/pending
-
 POST /api/admin/skill-validation/{id}/validate
-
 POST /api/admin/skill-validation/{id}/reject
 
-🟧 Work Agreements (Contracts)
+yaml
+Copy code
 
+---
+
+### 🟧 Work Agreements (Contracts)
 POST /api/work-agreements
-
 POST /api/work-agreements/{id}/accept
-
 POST /api/work-agreements/{id}/sign
-
 POST /api/work-agreements/{id}/complete
-
 GET /api/my/work-agreements
 
 Admin:
-
 GET /api/admin/work-agreements
-
 GET /api/admin/disputes
 
-🟥 Verification
+yaml
+Copy code
 
-User:
+---
 
+### 🟥 Verification
+**User:**
 POST /api/verification/submit
-
 GET /api/verification/status
 
-Admin:
+makefile
+Copy code
 
+**Admin:**
 GET /api/admin/verifications
-
 POST /api/admin/verifications/{id}/approve
 
-🛡 Admin Moderation
+yaml
+Copy code
 
+---
+
+### 🛡 Admin Moderation
 POST /api/admin/users/{id}/ban
-
 POST /api/admin/users/{id}/trust-flag
 
-🛠️ Installation & Setup
-git clone https://github.com/your-repo/skillsnap-api.git
-cd skillsnap-api
+yaml
+Copy code
+
+---
+
+## 🛠️ Installation
+
+```bash
+git clone https://github.com/your-repo/skillsnap-backend.git
+cd skillsnap-backend
 
 cp .env.example .env
 composer install
-
 php artisan key:generate
 
 php artisan migrate --seed
 php artisan storage:link
 
 php artisan serve
+Start workers:
 
-
-(Optional) For queues:
-
+bash
+Copy code
 php artisan queue:work
-
 📄 Additional Documentation
-
-All extra guides were moved to /docs:
+Found inside /docs:
 
 DEMO guides
 
@@ -351,10 +283,10 @@ Email notifications
 
 Security guide
 
-Stripe payment debugging
+Stripe debugging
 
-Diagrams + Mermaid
+Mermaid diagrams
 
-Payment testing
+Validation workflow
 
-Work Agreement flow (PDF)
+Verification workflow
